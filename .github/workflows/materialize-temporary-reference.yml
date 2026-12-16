@@ -1,0 +1,132 @@
+name: Materialize Temporary-Reference Category Files
+
+on:
+  push:
+    paths:
+      - .github/workflows/materialize-temporary-reference.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  materialize:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout category repository
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+          fetch-depth: 0
+
+      - name: Checkout pinned Temporary-Reference source
+        uses: actions/checkout@v4
+        with:
+          repository: ravaunrichards/Temporary-Reference
+          ref: f399e3daf1471cfe486de7c59041dee91a9ba835
+          path: _migration/temp-main
+          fetch-depth: 1
+
+      - name: Checkout legacy source commit for historical manifest files
+        uses: actions/checkout@v4
+        with:
+          repository: ravaunrichards/Temporary-Reference
+          ref: dbb8e94ed9fd05267374ddcc5a477cf8a1552110
+          path: _migration/temp-legacy
+          fetch-depth: 1
+
+      - name: Checkout central routing manifest
+        uses: actions/checkout@v4
+        with:
+          repository: ravaunrichards/Tikora-References
+          ref: main
+          path: _migration/manifest
+          token: ${{ github.token }}
+          fetch-depth: 1
+
+      - name: Remove Temporary-Reference submodule pointer
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f .gitmodules ]; then
+            while IFS= read -r key; do
+              section="${key%.path}"
+              url="$(git config -f .gitmodules --get "${section}.url" || true)"
+              path="$(git config -f .gitmodules --get "$key" || true)"
+              if [[ "$url" == *"Temporary-Reference.git" && -n "$path" ]]; then
+                git rm --cached -f "$path" || true
+                rm -rf "$path"
+                git config -f .gitmodules --remove-section "$section"
+              fi
+            done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\\..*\\.path$' || true)
+            git add .gitmodules
+          fi
+
+      - name: Copy and verify routed Temporary-Reference files
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, hashlib, pathlib, shutil
+          target = "Tikora-Multi-Guest-References"
+          expected = 9
+          manifest = pathlib.Path("_migration/manifest/manifests/CATEGORY-ROUTING-MANIFEST.csv")
+          with manifest.open(newline="", encoding="utf-8") as f:
+              rows = [r for r in csv.DictReader(f)
+                      if r["source_repository"] == "Temporary-Reference"
+                      and r["canonical_category_repository"] == target]
+          if len(rows) != expected:
+              raise SystemExit(f"{target}: expected {expected} manifest entries, found {len(rows)}")
+          sources = {
+              "f399e3daf1471cfe486de7c59041dee91a9ba835": pathlib.Path("_migration/temp-main"),
+              "dbb8e94ed9fd05267374ddcc5a477cf8a1552110": pathlib.Path("_migration/temp-legacy"),
+          }
+          seen = set()
+          for row in rows:
+              rel, commit = row["source_path"], row["source_commit"]
+              if rel in seen:
+                  raise SystemExit(f"Duplicate source path: {rel}")
+              seen.add(rel)
+              if commit not in sources:
+                  raise SystemExit(f"Unapproved source commit: {commit}")
+              src = sources[commit] / rel
+              if not src.is_file():
+                  raise SystemExit(f"Missing pinned source: {commit}:{rel}")
+              data = src.read_bytes()
+              sha = hashlib.sha1(f"blob {len(data)}\\0".encode() + data).hexdigest()
+              if sha != row["source_blob_sha"]:
+                  raise SystemExit(f"SHA mismatch: {rel}")
+              if len(data) != int(row["size_bytes"]):
+                  raise SystemExit(f"Size mismatch: {rel}")
+              dst = pathlib.Path("sources/Temporary-Reference") / rel
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(src, dst)
+          if len(seen) != expected:
+              raise SystemExit(f"Copied {len(seen)} paths; expected {expected}")
+          print(f"SUCCESS: {target}: {len(seen)} files copied and SHA-1 verified.")
+          PY
+
+      - name: Write category migration receipt
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf _migration
+          mkdir -p docs
+          cat > docs/TEMPORARY-REFERENCE-MATERIALIZATION.md <<'EOF'
+          # Temporary-Reference Category Materialization
+
+          - Source: ravaunrichards/Temporary-Reference
+          - Destination: Tikora-Multi-Guest-References
+          - Files copied and individually SHA-1/size verified: 9
+          - Destination path root: sources/Temporary-Reference/
+          - Source submodule pointer removed; original source repository remains until final owner-authorized deletion.
+          EOF
+          git add -A
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Materialize and verify Temporary-Reference category assets"
+            git push
+          else
+            echo "No changes required."
+          fi
