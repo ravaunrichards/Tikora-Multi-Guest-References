@@ -58,7 +58,7 @@ jobs:
                 rm -rf "$path"
                 git config -f .gitmodules --remove-section "$section"
               fi
-            done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\\..*\\.path$' || true)
+            done < <(git config -f .gitmodules --name-only --get-regexp '^submodule\..*\.path$' || true)
             git add .gitmodules
           fi
 
