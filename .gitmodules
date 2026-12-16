@@ -2,6 +2,3 @@
 	path = upstream/Creator-Hub-Live-CHL
 	url = https://github.com/ravaunrichards/Creator-Hub-Live-CHL.git
 
-[submodule "Temporary-Reference"]
-	path = upstream/Temporary-Reference
-	url = https://github.com/ravaunrichards/Temporary-Reference.git
