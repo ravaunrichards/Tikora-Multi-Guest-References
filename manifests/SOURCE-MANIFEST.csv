@@ -36,3 +36,5 @@ Creator-Hub-Live-CHL,e077ce094387e6d27e2297e6b4501725ba2d5f6c,"frontend/assets/g
 Creator-Hub-Live-CHL,e077ce094387e6d27e2297e6b4501725ba2d5f6c,"frontend/styles/Live Guests.css","sources/Creator-Hub-Live-CHL/frontend/styles/Live Guests.css",7f5f3f23dac2a263d8d4e738f15b7b522773b320,645,MIGRATED_SHA_MATCH
 Creator-Hub-Live-CHL,e077ce094387e6d27e2297e6b4501725ba2d5f6c,"tests/live-guest-capacity-migration-contract.mjs","sources/Creator-Hub-Live-CHL/tests/live-guest-capacity-migration-contract.mjs",b0186ec86fe9a3d0ad087e7851cd78e484f1011f,3508,MIGRATED_SHA_MATCH
 Creator-Hub-Live-CHL,e077ce094387e6d27e2297e6b4501725ba2d5f6c,"tests/live-guest-layout-guard-contract.mjs","sources/Creator-Hub-Live-CHL/tests/live-guest-layout-guard-contract.mjs",21b4964dec8312e71758b5830767591abd6ab753,3039,MIGRATED_SHA_MATCH
+Creator-Hub-Live-CHL,e077ce094387e6d27e2297e6b4501725ba2d5f6c,"","upstream/Creator-Hub-Live-CHL",,,PINNED_SUBMODULE
+Temporary-Reference,f399e3daf1471cfe486de7c59041dee91a9ba835,"","upstream/Temporary-Reference",,,PINNED_SUBMODULE
