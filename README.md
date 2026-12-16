@@ -18,3 +18,19 @@ Imported files are kept beneath sources/<source-repository>/<original-path> to p
 ## Index
 
 See INDEX.md and manifests/SOURCE-MANIFEST.csv.
+
+## Retrieve all pinned references
+
+Clone this repository with its pinned source collections:
+
+```bash
+git clone --recurse-submodules https://github.com/ravaunrichards/Tikora-Multi-Guest-References.git
+```
+
+If already cloned, initialize or refresh the pinned collections with:
+
+```bash
+git submodule update --init --recursive
+```
+
+See `manifests/SOURCE-MANIFEST.csv` for direct file migrations and pinned source commit records.
