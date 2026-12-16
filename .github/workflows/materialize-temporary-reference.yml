@@ -93,7 +93,7 @@ jobs:
               if not src.is_file():
                   raise SystemExit(f"Missing pinned source: {commit}:{rel}")
               data = src.read_bytes()
-              sha = hashlib.sha1(f"blob {len(data)}\\0".encode() + data).hexdigest()
+              sha = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
               if sha != row["source_blob_sha"]:
                   raise SystemExit(f"SHA mismatch: {rel}")
               if len(data) != int(row["size_bytes"]):
